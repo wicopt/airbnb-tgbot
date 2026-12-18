@@ -1,14 +1,14 @@
 const cron = require("node-cron");
-const MessageService = require("../services/MessageService");
+const SyncService = require("../services/SyncService");
 
-const messageService = new MessageService();
+const syncService = new SyncService();
 
 // каждый день в 08:00
 cron.schedule("0 8 * * *", async () => {
     console.log("Запуск планового сбора выплат...");
     const groupIds = process.env.GROUP_IDS?.split(",") || [];
     for (const groupId of groupIds) {
-        await messageService.processMessages(groupId);
+        await syncService.sync(groupId);
     }
 });
 

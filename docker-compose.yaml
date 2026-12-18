@@ -3,21 +3,18 @@ services:
   rabbitmq:
       image: rabbitmq:3-management-alpine
       container_name: rabbitmq
-      ports:
-        - "5672:5672"   # AMQP протокол
-        - "15672:15672" # Веб-интерфейс управления
       environment:
         - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
         - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
       volumes:
-        - rabbitmq_data:/var/lib/rabbitmqcohesive
+        - rabbitmq_data:/var/lib/rabbitmq
       healthcheck:
         test: ["CMD", "rabbitmq-diagnostics", "ping"]
         interval: 10s
         timeout: 5s
         retries: 5
       networks:
-      - internal
+      - internal 
   
   db:
     image: postgres:16-alpine
@@ -30,16 +27,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db-init:/docker-entrypoint-initdb.d  # Путь исправлен
+      - ./db-init:/docker-entrypoint-initdb.d  
     networks:
       - internal  
 
   pg-backup:
-    image: ghcr.io/wicopt/airbnb-tgbot/pg-backup:latest
+    build: ./backup
     container_name: pg-backup
     environment:
       PGHOST: db
@@ -61,18 +56,9 @@ services:
     networks:
       - internal
       - public
-  ofelia: 
-    image: mcuadros/ofelia:latest 
-    container_name: ofelia 
-    command: daemon --docker 
-    depends_on: 
-      - pg-backup 
-    volumes: 
-      - /var/run/docker.sock:/var/run/docker.sock:ro 
-    networks: 
-      - internal 
+
   gmail-service:
-    image: ghcr.io/wicopt/airbnb-tgbot/gmail-service:latest
+    build: ./gmail-service 
     container_name: gmail-service
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -88,7 +74,7 @@ services:
       - internal
       - public
   payment-service:
-    image: ghcr.io/wicopt/airbnb-tgbot/payment-service:latest
+    build: ./payment-service 
     container_name: payment-service
     ports:
       - "8080:8080"
@@ -105,7 +91,7 @@ services:
       - internal
       - public
   auth-service:
-    image: ghcr.io/wicopt/airbnb-tgbot/auth-service:latest
+    build: ./auth-service
     container_name: auth-service
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -119,7 +105,7 @@ services:
     networks:
       - internal
   tg-service:
-    image: ghcr.io/wicopt/airbnb-tgbot/tg-service:latest
+    build: ./telegram-bot
     container_name: tg-service
     environment:
       DATABASE_URL: ${DATABASE_URL}

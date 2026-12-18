@@ -24,6 +24,18 @@ INSERT INTO core.room (
     ('2622', 'my-group', 'MBC Condotel', '2622, Самолет', 69910.02, '2025-09-20'),
     ('2807', 'my-group', 'MBC Condotel', '2807, Двухкомнатная', 139585.98, '2025-09-20');
 
+CREATE TABLE core.room_listing (
+    group_id     VARCHAR(255) NOT NULL,
+    listing_name VARCHAR(255) NOT NULL,   -- название из письма Airbnb
+    room_number  VARCHAR(255) NOT NULL REFERENCES core.room (room_number),
+    CONSTRAINT room_listing_pkey PRIMARY KEY (group_id, listing_name)
+);
+
+INSERT INTO core.room_listing (group_id, listing_name, room_number) VALUES
+    ('my-group', 'Airport Flat, Mai Khao',       '2622'),
+    ('my-group', 'Cozy flat near the Airport',   '2605'),
+    ('my-group', '1BR near Phuket Airport',      '2606'),
+    ('my-group', '2BR flat near Phuket Airport', '2807');
 CREATE TABLE core.category (
     category_id BIGSERIAL PRIMARY KEY,
     category_name VARCHAR(50) NOT NULL,

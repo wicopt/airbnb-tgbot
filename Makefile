@@ -2,8 +2,8 @@ up:
 	docker compose up --build 
 user:
 	docker compose -f docker-compose.user.yaml up --watch
-auth:
-	docker compose -f docker-compose.auth.yaml up --watch
+n:
+	docker compose -f docker-compose.node.yaml up --watch
 
 dev:
 	docker compose up --watch
